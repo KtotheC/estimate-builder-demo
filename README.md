@@ -3,6 +3,8 @@
 A web app for pricing event technology projects: staffing, planning, expenses and rental equipment
 across multiple venues, with a client-ready PDF at the end.
 
+**Try it: [estimate-builder-demo.vercel.app](https://estimate-builder-demo.vercel.app)**
+
 This is a public demo of a tool I built for my employer. **Every name, price and address in it is
 made up** (see [DEMO_DATA.md](DEMO_DATA.md)). It runs entirely in your browser: no sign-in, no
 server, nothing is sent anywhere.
