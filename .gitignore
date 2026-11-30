@@ -1,0 +1,65 @@
+# dependencies
+/node_modules
+/.pnp
+.pnp.*
+.yarn/*
+!.yarn/patches
+!.yarn/plugins
+!.yarn/releases
+!.yarn/versions
+
+# testing
+/coverage
+
+# next.js
+/.next/
+/out/
+
+# production
+/build
+/dist
+
+# old nested app output after root app migration
+/apps
+
+# misc
+.DS_Store
+*.pem
+
+# logs / debug
+logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+.pnpm-debug.log*
+
+# env files (keep .env.example; never commit real keys)
+.env*
+!.env.example
+!.env.db-copy.example
+
+# vercel
+.vercel
+
+# typescript
+*.tsbuildinfo
+next-env.d.ts
+
+# editor
+.vscode/*
+!.vscode/extensions.json
+.idea
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?
+
+# claude code (keep shared launch config, ignore machine-local settings)
+.claude/settings.local.json
+
+# supabase cli
+supabase/.temp/
+
+.vercel
