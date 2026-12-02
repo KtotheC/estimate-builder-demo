@@ -162,7 +162,7 @@ export function AuthGate({ children }: { children: React.ReactNode }) {
   return (
     <div className="flex min-h-0 flex-1 flex-col items-center justify-center gap-6 bg-[#f4f4f5] px-6 dark:bg-[#09090b]">
       <div className="flex flex-col items-center gap-3">
-        <div className="flex size-11 items-center justify-center rounded-lg border-[1.5px] border-[#b9342f] text-sm font-extrabold text-[#b9342f]">
+        <div className="flex h-11 min-w-11 items-center justify-center rounded-lg border-[1.5px] border-[#b9342f] px-2.5 text-sm font-extrabold text-[#b9342f]">
           Demo
         </div>
         <div className="text-center">

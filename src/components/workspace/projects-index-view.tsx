@@ -4,6 +4,7 @@ import * as React from "react"
 import { Archive, Copy, Plus, RefreshCw, Search, Trash2, X } from "lucide-react"
 
 import { Button } from "@/components/ui/button"
+import { ResetDemoButton } from "@/components/workspace/reset-demo-button"
 import { Input } from "@/components/ui/input"
 import {
   customerName,
@@ -208,10 +209,13 @@ export function ProjectsIndexView({
               Projects hold client scenarios as options; each option has its own saved revision history and pricing snapshot.
             </div>
           </div>
-          <Button size="sm" onClick={onNewProject}>
-            <Plus data-icon="inline-start" />
-            New project
-          </Button>
+          <div className="flex flex-wrap items-center gap-2">
+            <ResetDemoButton />
+            <Button size="sm" onClick={onNewProject}>
+              <Plus data-icon="inline-start" />
+              New project
+            </Button>
+          </div>
         </div>
       </header>
 
@@ -256,8 +260,8 @@ export function ProjectsIndexView({
           </div>
         </div>
 
-        <div className="grid gap-4 xl:grid-cols-[1.25fr_.75fr]">
-          <div className="space-y-3">
+        <div className="grid gap-4 min-[1440px]:grid-cols-[minmax(0,1fr)_minmax(320px,340px)]">
+          <div className="min-w-0 space-y-3">
             {filteredProjects.map((project) => {
               return (
                 <ProjectCard
@@ -295,7 +299,7 @@ export function ProjectsIndexView({
             )}
           </div>
 
-          <div className="space-y-4">
+          <div className="min-w-0 space-y-4">
             <VersionHistoryPanel
               record={selectedVersionRecord}
               pricingOptions={pricingOptions}
@@ -458,16 +462,16 @@ const ProjectCard = React.memo(function ProjectCard({
         </div>
       </div>
       <div className="overflow-x-auto">
-        <table className="w-full min-w-[900px] border-separate border-spacing-0 text-xs">
+        <table className="w-full min-w-[640px] border-separate min-[1280px]:min-w-[780px] border-spacing-0 text-xs">
           <thead>
             <tr className="bg-white text-[9px] uppercase tracking-[0.4px] text-[#71717a]">
-              <th className="w-[240px] min-w-[220px] border-b border-[#e4e4e7] px-3 py-2 text-left font-semibold">Option</th>
+              <th className="w-[200px] min-w-[180px] border-b border-[#e4e4e7] px-3 py-2 text-left font-semibold">Option</th>
               <th className="border-b border-[#e4e4e7] px-3 py-2 text-left font-semibold">Rate card</th>
               <th className="border-b border-[#e4e4e7] px-3 py-2 text-left font-semibold">Status</th>
               <th className="border-b border-[#e4e4e7] px-3 py-2 text-right font-semibold">Total</th>
               <th className="border-b border-[#e4e4e7] px-3 py-2 text-left font-semibold">Revisions</th>
-              <th className="border-b border-[#e4e4e7] px-3 py-2 text-left font-semibold">Updated</th>
-              <th className="border-b border-[#e4e4e7] px-3 py-2 text-right font-semibold">Actions</th>
+              <th className="hidden border-b border-[#e4e4e7] px-3 py-2 text-left font-semibold min-[1280px]:table-cell">Updated</th>
+              <th className="sticky right-0 border-b border-[#e4e4e7] bg-white px-3 py-2 text-right font-semibold">Actions</th>
             </tr>
           </thead>
           <tbody>
@@ -558,22 +562,22 @@ const ProjectOptionRow = React.memo(function ProjectOptionRow({
         }
       }}
       className={cn(
-        "cursor-pointer transition-colors hover:bg-[#f8f8fb] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#6366f1]",
+        "group cursor-pointer transition-colors hover:bg-[#f8f8fb] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#6366f1]",
         selected && "bg-[#eef2ff]",
         record.id === activeEstimateId && !selected && "bg-[#fbfbff]"
       )}
     >
-      <td className={cn("w-[240px] min-w-[220px] border-b border-[#f4f4f6] px-3 py-3", selected && "border-l-4 border-l-[#4f46e5] pl-2")}>
+      <td className={cn("w-[200px] min-w-[180px] border-b border-[#f4f4f6] px-3 py-3", selected && "border-l-4 border-l-[#4f46e5] pl-2")}>
         <div className="font-bold text-[#18181b]">{record.optionName}</div>
         <div
-          className="mt-0.5 max-w-[210px] truncate whitespace-nowrap text-[11px] text-[#71717a]"
+          className="mt-0.5 max-w-[170px] truncate whitespace-nowrap text-[11px] text-[#71717a]"
           title={recipientLabel}
         >
           {recipientLabel}
         </div>
       </td>
       <td className="border-b border-[#f4f4f6] px-3 py-3">
-        <div className="font-semibold text-[#27272a]">{displayRateCardLabel(display.priceBook.label)}</div>
+        <div className="whitespace-nowrap font-semibold text-[#27272a]">{displayRateCardLabel(display.priceBook.label)}</div>
         <div className="mt-0.5 text-[11px] text-[#71717a]">{display.priceBook.currency}</div>
       </td>
       <td className="border-b border-[#f4f4f6] px-3 py-3">
@@ -585,10 +589,15 @@ const ProjectOptionRow = React.memo(function ProjectOptionRow({
       <td className="border-b border-[#f4f4f6] px-3 py-3">
         {record.versions.length ? `${record.versions.length} saved` : "None"}
       </td>
-      <td className="border-b border-[#f4f4f6] px-3 py-3 text-[11px] text-[#71717a]">
+      <td className="hidden border-b border-[#f4f4f6] whitespace-nowrap px-3 py-3 text-[11px] text-[#71717a] min-[1280px]:table-cell">
         {formatShortDateTime(record.updatedAt)}
       </td>
-      <td className="border-b border-[#f4f4f6] px-3 py-3">
+      <td
+        className={cn(
+          "sticky right-0 border-b border-[#f4f4f6] px-3 py-3 group-hover:bg-[#f8f8fb]",
+          selected ? "bg-[#eef2ff]" : record.id === activeEstimateId ? "bg-[#fbfbff]" : "bg-white"
+        )}
+      >
         <div className="flex justify-end gap-1.5">
           <Button size="xs" variant="outline" onClick={(event) => { event.stopPropagation(); onOpen(record.id) }}>
             Open

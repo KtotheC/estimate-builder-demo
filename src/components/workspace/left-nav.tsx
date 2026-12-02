@@ -3,6 +3,7 @@
 import { Moon, Sun } from "lucide-react"
 
 import { AuthPanel, useAuth } from "@/components/auth"
+import { ResetDemoButton } from "@/components/workspace/reset-demo-button"
 import { type AppView, type ThemeMode } from "@/components/workspace/workspace-foundation"
 import { hasReviewerAdminAccess } from "@/lib/reviewer-admin-access"
 import { isProjectDeletionReviewerEmail } from "@/lib/project-deletion-ui-helpers"
@@ -40,21 +41,53 @@ export function LeftNav({
     // Users & roles is server-backed with no demo fallback, so it stays admin-only.
     ...(isAdmin ? [{ label: "Users & roles", value: "users" as AppView }] : []),
   ]
+  const primaryItems: Array<{ label: string; value: AppView }> = [
+    { label: "Projects", value: "estimates" },
+    { label: "Builder", value: "builder" },
+  ]
   return (
+    <>
+    <nav
+      aria-label="Primary"
+      className="flex shrink-0 items-center gap-1 overflow-x-auto border-b border-[#e4e4e7] bg-[#fafafa] px-2 py-1.5 lg:hidden"
+    >
+      <div className="mr-1 flex h-[22px] shrink-0 items-center justify-center rounded-md border-[1.5px] border-[#b9342f] px-1.5 text-[10px] leading-none font-extrabold text-[#b9342f]">
+        Demo
+      </div>
+      {[...primaryItems, ...adminItems].map((item) => (
+        <button
+          key={item.value}
+          type="button"
+          onClick={() => onView(item.value)}
+          aria-current={activeView === item.value ? "page" : undefined}
+          className={cn(
+            "shrink-0 rounded-md px-2.5 py-1.5 text-xs font-medium whitespace-nowrap",
+            activeView === item.value ? "bg-[#ecebff] font-semibold text-[#4338ca]" : "text-[#71717a] hover:bg-white hover:text-[#3f3f46]"
+          )}
+        >
+          {item.label}
+        </button>
+      ))}
+      <button
+        type="button"
+        onClick={() => onTheme(theme === "dark" ? "light" : "dark")}
+        aria-label={theme === "dark" ? "Switch to light theme" : "Switch to dark theme"}
+        className="ml-auto inline-flex size-7 shrink-0 items-center justify-center rounded-md text-[#71717a] hover:bg-white"
+      >
+        {theme === "dark" ? <Sun className="size-4" /> : <Moon className="size-4" />}
+      </button>
+    </nav>
     <aside className="sticky top-0 hidden h-full w-[194px] shrink-0 overflow-y-auto border-r border-[#e4e4e7] bg-[#fafafa] py-3.5 lg:block">
       <div className="flex h-full flex-col">
         <div className="flex items-center gap-2 px-4 pb-4">
-          <div className="flex size-[26px] items-center justify-center rounded-md border-[1.5px] border-[#b9342f] text-xs font-extrabold text-[#b9342f]">
+          <div className="flex h-[26px] shrink-0 items-center justify-center rounded-md border-[1.5px] border-[#b9342f] px-1.5 text-xs leading-none font-extrabold text-[#b9342f]">
             Demo
           </div>
           <div className="text-xs font-semibold text-[#3f3f46]">Estimate Builder</div>
         </div>
         <NavGroup
           label="Build"
-          items={[
-            { label: "Projects", value: "estimates" },
-            { label: "Builder", value: "builder" },
-          ]}
+          items={primaryItems}
           active={activeView}
           onSelect={onView}
         />
@@ -68,6 +101,7 @@ export function LeftNav({
         ) : null}
         <div className="mt-auto space-y-2 px-3">
           <AuthPanel />
+          <ResetDemoButton className="w-full" />
           <div className="rounded-md border border-[#e4e4e7] bg-white p-1">
             <div className="grid grid-cols-2 gap-1" aria-label="Appearance">
               {([
@@ -99,6 +133,7 @@ export function LeftNav({
         </div>
       </div>
     </aside>
+    </>
   )
 }
 

@@ -119,6 +119,7 @@ import {
   projectSummariesFromRecords,
   localAdminOverviewRows,
   makeEstimateRecord,
+  sampleEstimateRecords,
   upsertEstimateRecord,
   makeEstimateVersion,
   sameRevisionDraft,
@@ -252,6 +253,7 @@ import type { AdminInvoiceOverview } from "@/lib/admin-invoice-overview"
 export function EstimateWorkspace() {
   const { state: authState, role: authRole } = useAuth()
   const cloudUserId = authState.status === "signed-in" ? authState.session.user.id : null
+  const demoSeedEnabled = authState.status === "unconfigured"
   const authEmail = authState.status === "signed-in" ? authState.session.user.email : null
   const canViewReviewerAdminInsights = hasReviewerAdminAccess(authRole, authEmail)
   const browserSupabaseClient = React.useMemo(() => getBrowserSupabaseClient(), [])
@@ -960,10 +962,16 @@ export function EstimateWorkspace() {
         if (!activeRecord) {
           const legacyRaw = window.localStorage.getItem(STORAGE_KEY)
           const legacyDraft = legacyRaw ? safeDraft(JSON.parse(legacyRaw)) : null
-          activeRecord = makeEstimateRecord(legacyDraft ?? blankWorkspaceDraft(), "estimate-default", { ownerId: cloudUserId })
-          // Only a placeholder when there was nothing to restore it from.
-          if (!legacyDraft && !records.length) placeholderRecordIdRef.current = activeRecord.id
-          records = [activeRecord, ...records.filter((record) => record.id !== activeRecord?.id)]
+          if (!legacyDraft && !records.length && demoSeedEnabled) {
+            // First visit in demo mode: open the populated sample, not an empty project.
+            records = sampleEstimateRecords(builtinPricingOptions(), cloudUserId)
+            activeRecord = records[0]
+          } else {
+            activeRecord = makeEstimateRecord(legacyDraft ?? blankWorkspaceDraft(), "estimate-default", { ownerId: cloudUserId })
+            // Only a placeholder when there was nothing to restore it from.
+            if (!legacyDraft && !records.length) placeholderRecordIdRef.current = activeRecord.id
+            records = [activeRecord, ...records.filter((record) => record.id !== activeRecord?.id)]
+          }
         }
 
         records = applyStartDateAutoLocks(records).records
@@ -993,7 +1001,7 @@ export function EstimateWorkspace() {
     }, 0)
 
     return () => window.clearTimeout(timeout)
-  }, [applyWorkspaceDraft, cloudUserId, readStoredEstimateTombstones, writeEstimateRecords])
+  }, [applyWorkspaceDraft, cloudUserId, demoSeedEnabled, readStoredEstimateTombstones, writeEstimateRecords])
 
   // --- Supabase sync -------------------------------------------------------
   // localStorage is a cache, not the record of truth. On first load we merge whatever the
@@ -2644,7 +2652,7 @@ export function EstimateWorkspace() {
   // page-level scrollbar racing it. Print must opt out or the sheet gets clipped.
   return (
     <div className="estimate-app-shell min-h-0 flex-1 overflow-hidden bg-[#f4f4f5] text-[#18181b] print:h-auto print:min-h-0 print:overflow-visible print:bg-white dark:bg-[#09090b] dark:text-[#f4f4f5]">
-      <div className="flex h-full min-h-0 print:hidden">
+      <div className="flex h-full min-h-0 flex-col lg:flex-row print:hidden">
         <LeftNav
           activeView={visibleAppView === "library-preview" ? "overview" : visibleAppView === "invoice-preview" ? "invoices" : visibleAppView}
           invoicingEnabled={INVOICING_ENABLED}

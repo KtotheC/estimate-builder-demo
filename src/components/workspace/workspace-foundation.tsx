@@ -4,12 +4,12 @@ import * as React from "react"
 
 import { ADMIN_CATALOG_STORAGE_KEY } from "@/lib/admin-catalog-storage"
 import { buildStaffingAssignmentsFromDraft, type AdminEstimateOverview } from "@/lib/admin-estimate-overview"
+import { buildDemoSampleSpecs } from "@/lib/demo-sample"
 import { isValidISODate, normalizeDateRange } from "@/lib/dates"
 import { DEFAULT_EQUIPMENT_RATES, equipmentGroupForName, type EquipmentAssetOwner, type EquipmentRateOption } from "@/lib/equipment-catalog"
 import {
   B_AND_O_EXPENSE_TAX_RATE,
   DEFAULT_EXPENSE_RATES,
-  DEFAULT_MISCELLANEOUS_AMOUNTS,
   DEFAULT_TAX_RATES,
   buildEstimateTotals,
   codeKey,
@@ -280,6 +280,8 @@ export const DEFAULT_CUSTOMER_ID = "default"
 export const customers = [
   { id: DEFAULT_CUSTOMER_ID, name: "Default customer" },
   { id: DEMO_CLIENT_CUSTOMER_ID, name: "Acme Events" },
+  { id: "globex-corporation", name: "Globex Corporation" },
+  { id: "initech-conferences", name: "Initech Conferences" },
 ]
 
 export const rateCardMarkets: Array<{ value: RateCardMarket; label: string; currency: Currency }> = [
@@ -396,71 +398,27 @@ export const priceBooks: PriceBook[] = [
     eventDiscountRate: 0.03,
     customerOwnedEquipmentEnabled: true,
   },
-]
-
-export const seedAreas: Area[] = [
   {
-    id: "keynote",
-    name: "Keynote",
-    code: "KEY",
-    open: true,
-    positions: [
-      { id: "vip-support-lead", name: "VIP Support Lead", category: "Onsite Day Rates", rate: 1000 },
-      { id: "vip-support-technician", name: "VIP Support Technician", category: "Onsite Day Rates", rate: 900 },
-      { id: "lead-technician", name: "Lead Technician", category: "Onsite Day Rates", rate: 950 },
-    ],
-    planning: { pre: 2, pm: 3, inv: 1, recon: 0 },
-    equipment: [{ id: "eq-keynote-sdwan", name: "SD-WAN Appliance Pair", detail: "4 kits @ $2,800", value: 11200 }],
-    customerEquipment: [],
-    miscellaneous: { ...DEFAULT_MISCELLANEOUS_AMOUNTS },
-    ispCircuits: [],
+    id: "globex-fy27-us-active",
+    customerId: "globex-corporation",
+    label: "GLOBEX FY27 US",
+    status: "active",
+    currency: "USD",
+    planningRates: { pre: 1000, pm: 900, inv: 850, recon: 850 },
+    expenseTaxRate: B_AND_O_EXPENSE_TAX_RATE,
+    eventDiscountRate: 0,
+    customerOwnedEquipmentEnabled: false,
   },
   {
-    id: "breakouts",
-    name: "Breakouts",
-    code: "BO",
-    open: true,
-    positions: [
-      { id: "lead-technician-breakouts", name: "Lead Technician", category: "Onsite Day Rates", rate: 950 },
-      { id: "technician-breakouts-a", name: "Technician", category: "Onsite Day Rates", rate: 800 },
-      { id: "technician-breakouts-b", name: "Technician", category: "Onsite Day Rates", rate: 800 },
-    ],
-    planning: { pre: 1, pm: 2, inv: 0, recon: 0 },
-    equipment: [{ id: "eq-breakouts-ap", name: "Wi-Fi Access Point", detail: "12 @ $400", value: 4800 }],
-    customerEquipment: [],
-    miscellaneous: { ...DEFAULT_MISCELLANEOUS_AMOUNTS },
-    ispCircuits: [],
-  },
-  {
-    id: "registration",
-    name: "Registration",
-    code: "REG",
-    open: true,
-    positions: [
-      { id: "lead-technician-registration", name: "Lead Technician", category: "Onsite Day Rates", rate: 950 },
-      { id: "technician-registration", name: "Technician", category: "Onsite Day Rates", rate: 800 },
-    ],
-    planning: { pre: 0, pm: 1, inv: 1, recon: 0 },
-    equipment: [{ id: "eq-registration-printer", name: "Color Printer (11x17)", detail: "1 @ $650", value: 650 }],
-    customerEquipment: [],
-    miscellaneous: { ...DEFAULT_MISCELLANEOUS_AMOUNTS },
-    ispCircuits: [],
-  },
-  {
-    id: "expo",
-    name: "Expo",
-    code: "EXPO",
-    open: true,
-    positions: [
-      { id: "network-lead", name: "Network Lead", category: "Onsite Day Rates", rate: 1000 },
-      { id: "network-technician", name: "Network Technician", category: "Onsite Day Rates", rate: 900 },
-      { id: "technician-expo", name: "Technician", category: "Onsite Day Rates", rate: 800 },
-    ],
-    planning: { pre: 2, pm: 2, inv: 1, recon: 0 },
-    equipment: [{ id: "eq-expo-encoder", name: "Streaming Encoder Kit", detail: "1 @ $6,500", value: 6500 }],
-    customerEquipment: [],
-    miscellaneous: { ...DEFAULT_MISCELLANEOUS_AMOUNTS },
-    ispCircuits: [],
+    id: "initech-fy27-us-active",
+    customerId: "initech-conferences",
+    label: "INITECH FY27 US",
+    status: "active",
+    currency: "USD",
+    planningRates: { pre: 1000, pm: 900, inv: 850, recon: 850 },
+    expenseTaxRate: B_AND_O_EXPENSE_TAX_RATE,
+    eventDiscountRate: 0,
+    customerOwnedEquipmentEnabled: false,
   },
 ]
 
@@ -563,53 +521,8 @@ export function roleRateSummary(role: Role, currency: Currency) {
   return `TR ${money(trRate, currency)} / OS ${money(osRate, currency)}`
 }
 
-export const seedCodes: Record<string, Record<string, WorkCode>> = {
-  keynote: {
-    "0_2": "TR",
-    "0_3": "OS",
-    "0_4": "OS",
-    "0_5": "TR",
-    "1_2": "TR",
-    "1_3": "OS",
-    "1_4": "OS",
-    "1_5": "TR",
-    "2_2": "TR",
-    "2_3": "OS",
-    "2_4": "OS",
-  },
-  breakouts: {
-    "0_6": "TR",
-    "0_7": "OS",
-    "0_8": "OS",
-    "0_9": "TR",
-    "1_7": "OS",
-    "1_8": "OS",
-    "2_6": "TR",
-    "2_7": "OS",
-    "2_8": "OS",
-    "2_9": "TR",
-  },
-  registration: {
-    "0_5": "OS",
-    "0_6": "OS",
-    "0_7": "OS",
-    "1_5": "OS",
-    "1_6": "OS",
-  },
-  expo: {
-    "0_3": "TR",
-    "0_4": "OS",
-    "0_5": "OS",
-    "0_6": "OS",
-    "0_7": "OS",
-    "0_8": "TR",
-    "1_4": "OS",
-    "1_5": "OS",
-    "1_6": "OS",
-    "2_5": "OS",
-    "2_6": "OS",
-  },
-}
+
+export { seedAreas, seedCodes } from "@/lib/demo-sample"
 
 export const workCodes: WorkCode[] = ["TR", "OS"]
 
@@ -1972,6 +1885,53 @@ export function makeEstimateVersion(draft: WorkspaceDraft, version: number): Est
     eventTotal: estimateTotalsForDraft(draft).eventTotal,
     draft,
   }
+}
+
+/**
+ * The populated sample a first-time visitor opens in demo mode: three projects (one with two
+ * options) and saved revisions. Built from the same draft/record helpers as real estimates, so
+ * every total comes from buildEstimateTotals. The first record is the one to open.
+ */
+export function sampleEstimateRecords(
+  options: PricingOptions = builtinPricingOptions(),
+  ownerId: string | null = null
+): EstimateRecord[] {
+  const specs = buildDemoSampleSpecs({
+    baseDraft: blankWorkspaceDraft(options),
+    priceBookFor: (customerId) =>
+      clonePriceBookSnapshot(priceBookForMarket(defaultPriceBookForCustomer(options, customerId), "US")),
+    today: todayISO(),
+  })
+  return specs.map((spec) => ({
+    ...makeEstimateRecord(spec.draft, spec.id, {
+      projectRecordId: spec.projectRecordId,
+      ownerId,
+      optionName: spec.optionName,
+      projectStatus: spec.projectStatus,
+      owner: spec.owner,
+    }),
+    createdAt: spec.createdAt,
+    updatedAt: spec.updatedAt,
+    versions: spec.revisions.map((revision, index) => ({
+      ...makeEstimateVersion(revision.draft, index + 1),
+      createdAt: revision.createdAt,
+    })),
+  }))
+}
+
+/** Remove this app's saved data (not the theme) from the browser and reload into the sample. */
+export function resetDemoData() {
+  try {
+    const keys: string[] = []
+    for (let index = 0; index < window.localStorage.length; index += 1) {
+      const key = window.localStorage.key(index)
+      if (key && key.startsWith("estimate-demo-") && key !== THEME_STORAGE_KEY) keys.push(key)
+    }
+    for (const key of keys) window.localStorage.removeItem(key)
+  } catch (error) {
+    console.warn("Could not clear demo data", error)
+  }
+  window.location.reload()
 }
 
 export function sameRevisionDraft(left: WorkspaceDraft, right: WorkspaceDraft) {
